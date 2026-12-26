@@ -191,6 +191,19 @@ function stopTyping() {
   form.classList.remove('typing');
 }
 
+const speechTimers = new WeakMap();
+
+function say(row, message) {
+  const bubble = row.querySelector('.speech');
+  clearTimeout(speechTimers.get(row));
+  bubble.textContent = message;
+  if (message && !row.inert) {
+    speechTimers.set(row, setTimeout(() => {
+      bubble.textContent = '';
+    }, 1650));
+  }
+}
+
 function stopDrawing(row) {
   row.classList.remove('drawing');
   row.querySelector('.helper').getAnimations().forEach(animation => animation.cancel());
@@ -198,8 +211,12 @@ function stopDrawing(row) {
 }
 
 function drawCompletion(row, animate = false) {
+  const celebrate = !row.inert && (animate || row.classList.contains('drawing'));
   stopDrawing(row);
-  if (!row.querySelector('input').checked) return;
+  if (!row.querySelector('input').checked) {
+    say(row, '');
+    return;
+  }
   const helper = row.querySelector('.helper');
   const ink = row.querySelector('.ink');
   const origin = ink.getBoundingClientRect();
@@ -245,7 +262,12 @@ function drawCompletion(row, animate = false) {
     frames.push({ transform: 'translate(0, -6px) rotate(8deg)', offset: .94 },
       { transform: 'translate(0, 0)', offset: 1 });
     const motion = helper.animate(frames, { duration });
-    motion.onfinish = () => row.classList.remove('drawing');
+    motion.onfinish = () => {
+      row.classList.remove('drawing');
+      if (!row.inert && row.querySelector('input').checked) say(row, 'yeee kelar');
+    };
+  } else if (celebrate) {
+    say(row, 'yeee kelar');
   }
 }
 
@@ -268,19 +290,22 @@ async function removeTask(row, task) {
     (neighbor?.querySelector('.delete') || input).focus({ preventScroll: true });
   }
   resizeObserver.unobserve(row.querySelector('.task-line'));
+  row.inert = true;
   if (row.classList.contains('drawing')) drawCompletion(row);
   rows.delete(task);
   task.deleted = true;
   record(task, 'deleted');
-  row.inert = true;
   row.classList.add('removing');
+  say(row, 'bye bye');
   updateProgress();
 
+  await new Promise(resolve => setTimeout(resolve, 1100));
+  say(row, '');
   if (!reduceMotion.matches) {
     const exit = row.animate([
       { height: row.offsetHeight + 'px', opacity: 1, transform: 'translateX(0)' },
       { height: '0px', opacity: 0, transform: 'translateX(16px)' }
-    ], { delay: 210, duration: 310, easing: 'ease-in-out', fill: 'both' });
+    ], { duration: 310, easing: 'ease-in-out', fill: 'both' });
     await exit.finished.catch(() => {});
   }
   row.remove();

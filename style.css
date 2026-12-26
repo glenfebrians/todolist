@@ -152,6 +152,35 @@ li + li .task-line { border-top: 1px dashed #c5cfd8; }
 .ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
   fill: none; stroke: #217658; stroke-width: 2.6; stroke-linecap: round; }
 .helper { width: 39px; overflow: visible; pointer-events: none; }
+.speech {
+  position: absolute;
+  z-index: 2;
+  right: 21px;
+  bottom: calc(50% + 9px);
+  padding: 3px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: #c6f2df;
+  color: var(--ink);
+  font: 700 14px/1.2 system-ui, sans-serif;
+  pointer-events: none;
+  transform-origin: calc(100% - 36px) bottom;
+}
+.speech:empty { display: none; }
+.speech::after {
+  content: "";
+  position: absolute;
+  right: 32px;
+  bottom: -6px;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: rotate(45deg);
+}
+.removing .speech { background: #ffe69a; }
+.speech:not(:empty) + .helper { transform: translateY(13px); }
 .pencil { display: none; }
 .drawing .pencil { display: inline; }
 .drawing .helper { z-index: 1; }
@@ -280,14 +309,28 @@ dialog input { width: 100%; min-width: 0; padding: 8px; background: white; heigh
   .typing .paw { animation: type .3s ease-in-out infinite; }
   .typing .paw:last-child { animation-delay: -.15s; }
   .typing use { animation: nod .45s ease-in-out infinite; }
-  .task-line:has(.delete:is(:hover, :focus-visible)) .helper {
+  .speech:not(:empty) { animation: speak .29s ease-out; }
+  .speech:not(:empty) + .helper .hand {
+    animation: wave .34s ease-in-out 3;
+  }
+  .task-line:has(.delete:is(:hover, :focus-visible)) .speech:empty + .helper {
     transform: translateX(4px) rotate(10deg);
   }
   .delete:is(:hover, :focus-visible) .lid,
   .removing .lid { transform: rotate(35deg); }
-  .removing .helper { animation: push .38s ease-in-out forwards; }
+  .removing .helper { animation: push .38s .94s ease-in-out forwards; }
   .removing .hand { transform: translate(17px, -13px); }
-  .removing .delete { animation: tip .32s .1s ease-in forwards; }
+  .removing .delete { animation: tip .32s 1s ease-in forwards; }
+}
+
+@keyframes speak {
+  from { opacity: 0; transform: scale(.55); }
+  65% { transform: scale(1.06); }
+}
+
+@keyframes wave {
+  0%, 100% { transform: translate(10px, -9px); }
+  50% { transform: translate(15px, -22px); }
 }
 
 @keyframes type {
